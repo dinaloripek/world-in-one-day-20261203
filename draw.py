@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Draw 'The World in One Day' front page for Thursday 3 December 2026.
 
+Final refreshed edition, rebuilt on 4 December from the full day's news.
 A broadsheet front page at 1024x1024: masthead with the date, a lead story
-on Russia's daylight strikes on Kyiv, and five further panels for breadth —
-Sudan's faltering peace talks, the Mauritania boat tragedy, Warren
-Buffett's death, US military aid cleared for Syria, and Nvidia grilled on
-Capitol Hill. Every panel carries a short label a viewer can read at about
-300 pixels across. All drawing is deterministic: fixed geometry, no random
-input, so the PNG bytes are the same on every run.
+on the third straight day of Russian strikes on Kyiv (the Obolon shopping
+centre hit and 88 drones overnight), and five further panels for breadth —
+Iran's Hormuz mine claim, the Gaza stabilisation force and flooded tents,
+Nepal declaring 3,915 flood missing dead, November as the first month
+above 2C warming, and Nvidia's chief grilled by US senators. Every panel
+carries a short label a viewer can read at about 300 pixels across. All
+drawing is deterministic: fixed geometry, no random input, so the PNG
+bytes are the same on every run.
 """
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,6 +28,8 @@ OLIVE = (84, 96, 40)
 SKY = (214, 226, 238)
 SEA = (140, 178, 205)
 SMOKE = (70, 66, 62)
+FLAME = (226, 110, 30)
+EMBER = (246, 184, 64)
 
 SERIF_B = '/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf'
 SERIF = '/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf'
@@ -71,6 +76,15 @@ def panel(draw, x, y, w, h, color):
     draw.rectangle([x, y, x + w, y + 5], fill=color)
 
 
+def drone(draw, cx, cy, scale=1.0):
+    a = int(22 * scale)
+    draw.line([cx - a, cy, cx + a, cy], fill=INK, width=4)
+    draw.line([cx, cy - int(10 * scale), cx, cy + int(12 * scale)], fill=INK, width=4)
+    for px in (cx - a, cx + a):
+        draw.line([px - 8, cy - 6, px + 8, cy - 6], fill=INK, width=3)
+    draw.ellipse([cx - 5, cy + 6, cx + 5, cy + 16], fill=INK)
+
+
 img = Image.new('RGB', (W, H), PAPER)
 d = ImageDraw.Draw(img)
 
@@ -81,113 +95,122 @@ d.rectangle([36, 118, W - 36, 120], fill=RULE)
 text_block(d, 36, 128, 'Thursday, 3 December 2026  ·  The day’s news in one picture', font(SANS_B, 21), NAVY, W - 72, align='center')
 d.rectangle([36, 160, W - 36, 164], fill=RULE)
 
-# ---------- lead story: Kyiv ----------
+# ---------- lead story: Kyiv, third day ----------
 LX, LY, LW, LH = 36, 180, 596, 470
 panel(d, LX, LY, LW, LH, RED)
-# scene: sky, skyline, opera dome, smoke, drone
-SX, SY, SW, SH = LX + 18, LY + 18, LW - 36, 238
+# scene: sky, skyline, shopping centre with roof fire, drones
+SX, SY, SW, SH = LX + 18, LY + 18, LW - 36, 196
 d.rectangle([SX, SY, SX + SW, SY + SH], fill=SKY)
-ground = SY + SH - 34
+ground = SY + SH - 30
 d.rectangle([SX, ground, SX + SW, SY + SH], fill=(120, 116, 108))
-# buildings
-for bx, bw, bh in [(18, 52, 96), (78, 40, 70), (126, 58, 112), (330, 46, 84), (384, 62, 120), (454, 44, 76), (506, 40, 98)]:
+for bx, bw, bh in [(10, 46, 82), (64, 36, 60), (108, 50, 96), (404, 42, 72), (454, 54, 104), (516, 38, 66)]:
     d.rectangle([SX + bx, ground - bh, SX + bx + bw, ground], fill=(88, 94, 106))
     for wy in range(ground - bh + 8, ground - 8, 16):
         for wx in range(SX + bx + 6, SX + bx + bw - 6, 14):
             d.rectangle([wx, wy, wx + 6, wy + 8], fill=(196, 204, 214))
-# opera house with dome
-ox = SX + 196
-d.rectangle([ox, ground - 74, ox + 118, ground], fill=(150, 138, 116))
-d.pieslice([ox + 24, ground - 116, ox + 94, ground - 46], 180, 360, fill=(110, 96, 70))
-d.rectangle([ox + 55, ground - 128, ox + 63, ground - 108], fill=(110, 96, 70))
-for cx in range(ox + 12, ox + 108, 16):
-    d.rectangle([cx, ground - 62, cx + 7, ground - 6], fill=(236, 228, 208))
-# fire + smoke over the opera district
-for fx, fy, fr in [(ox + 30, ground - 78, 16), (ox + 58, ground - 92, 20), (ox + 86, ground - 76, 14)]:
-    d.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=(226, 110, 30))
-    d.ellipse([fx - fr // 2, fy - fr // 2, fx + fr // 2, fy + fr // 2], fill=(246, 184, 64))
-for sx, sy, sr in [(ox + 44, ground - 130, 22), (ox + 78, ground - 152, 28), (ox + 118, ground - 172, 34)]:
+# shopping centre: wide low block with a sign band and glass front
+mx0, mx1 = SX + 170, SX + 392
+mtop = ground - 86
+d.rectangle([mx0, mtop, mx1, ground], fill=(214, 206, 188))
+d.rectangle([mx0, mtop, mx1, mtop + 22], fill=NAVY)
+text_block(d, mx0, mtop + 2, 'SHOPPING CENTRE', font(SANS_B, 17), (255, 255, 255), mx1 - mx0, align='center')
+for gx in range(mx0 + 10, mx1 - 24, 28):
+    d.rectangle([gx, mtop + 32, gx + 18, ground - 8], fill=(150, 176, 198))
+# roof fire and smoke
+for fx, fy, fr in [(mx0 + 52, mtop - 8, 15), (mx0 + 104, mtop - 20, 19), (mx0 + 156, mtop - 6, 13)]:
+    d.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=FLAME)
+    d.ellipse([fx - fr // 2, fy - fr // 2, fx + fr // 2, fy + fr // 2], fill=EMBER)
+for sx, sy, sr in [(mx0 + 84, mtop - 44, 20), (mx0 + 126, mtop - 62, 26), (mx0 + 172, mtop - 78, 30)]:
     d.ellipse([sx - sr, sy - sr // 2, sx + sr, sy + sr // 2], fill=SMOKE)
-# drone silhouette
-dx, dy = SX + 452, SY + 40
-d.line([dx - 22, dy, dx + 22, dy], fill=INK, width=4)
-d.line([dx, dy - 10, dx, dy + 12], fill=INK, width=4)
-for px, py in [(dx - 22, dy - 6), (dx + 22, dy - 6)]:
-    d.line([px - 8, py, px + 8, py], fill=INK, width=3)
-d.ellipse([dx - 5, dy + 6, dx + 5, dy + 16], fill=INK)
-d.line([dx - 60, dy + 66, dx - 6, dy + 14], fill=(150, 150, 150), width=2)
+drone(d, SX + 452, SY + 34)
+drone(d, SX + 88, SY + 26, scale=0.7)
+d.line([SX + 396, SY + 78, SX + 448, SY + 44], fill=(150, 150, 150), width=2)
 
-kicker(d, LX + 18, LY + 270, 'UKRAINE — KYIV', RED)
-hy = text_block(d, LX + 18, LY + 296, 'Daylight strikes pound Kyiv: 19 dead, German embassy and opera house hit', font(SERIF_B, 28), INK, LW - 36)
-text_block(d, LX + 18, hy + 6, 'Russian drones and missiles struck the capital in broad daylight, killing at least 19 people across Ukraine and damaging the German embassy and the National Opera. At NATO in Brussels, Secretary of State Marco Rubio warned the war could spread to other countries.', font(SANS, 17), (52, 50, 46), LW - 36)
+kicker(d, LX + 18, LY + 226, 'UKRAINE — KYIV, THIRD DAY OF STRIKES', RED)
+hy = text_block(d, LX + 18, LY + 252, 'Third day of strikes: 6 dead around Kyiv as drone hits Obolon mall', font(SERIF_B, 26), INK, LW - 36)
+text_block(d, LX + 18, hy + 4, 'Russia launched 88 drones overnight; Ukraine said 76 were downed or jammed. A morning strike on an Obolon shopping centre killed at least four people, and officials later put the Kyiv-area toll at six dead and 53 injured. Berlin summoned Russia’s ambassador over Wednesday’s embassy damage, as NATO allies stayed split over intercepting Russian missiles over Ukraine.', font(SANS, 16), (52, 50, 46), LW - 36)
 
 # ---------- right column ----------
 RX, RW = 652, 336
-# Sudan
-SY2 = 180
-panel(d, RX, SY2, RW, 228, GOLD)
-# scene: two flags and a broken table line
-fx, fy = RX + 20, SY2 + 20
-d.rectangle([fx, fy, fx + 120, fy + 72], fill=(196, 30, 46))
-d.rectangle([fx, fy + 24, fx + 120, fy + 48], fill=(255, 255, 255))
-d.rectangle([fx, fy + 48, fx + 120, fy + 72], fill=(0, 0, 0))
-d.polygon([(fx, fy), (fx + 34, fy + 36), (fx, fy + 72)], fill=(0, 122, 61))
-d.rectangle([fx + 150, fy, fx + 270, fy + 72], fill=(0, 122, 61))
-d.rectangle([fx + 150, fy + 24, fx + 270, fy + 48], fill=(255, 255, 255))
-d.rectangle([fx + 150, fy + 48, fx + 270, fy + 72], fill=(0, 0, 0))
-d.polygon([(fx + 150, fy), (fx + 186, fy + 36), (fx + 150, fy + 72)], fill=(196, 30, 46))
-d.line([fx + 60, fy + 96, fx + 210, fy + 96], fill=INK, width=3)
-d.line([fx + 130, fy + 86, fx + 142, fy + 106], fill=RED, width=4)
-kicker(d, RX + 18, SY2 + 132, 'SUDAN', GOLD)
-text_block(d, RX + 18, SY2 + 156, 'UAE quits Sudan peace group as ceasefire hopes falter', font(SERIF_B, 22), INK, RW - 36)
+# Hormuz
+HY2 = 180
+panel(d, RX, HY2, RW, 228, NAVY)
+hx, hyy = RX + 20, HY2 + 18
+# sea, tanker, mine, blast
+d.rectangle([hx, hyy + 62, hx + 296, hyy + 104], fill=SEA)
+d.polygon([(hx + 36, hyy + 62), (hx + 210, hyy + 62), (hx + 192, hyy + 84), (hx + 56, hyy + 84)], fill=(52, 56, 64))
+d.rectangle([hx + 168, hyy + 34, hx + 196, hyy + 62], fill=(240, 236, 226))
+d.rectangle([hx + 62, hyy + 44, hx + 160, hyy + 62], fill=(150, 60, 44))
+for wx in range(hx + 8, hx + 290, 26):
+    d.arc([wx, hyy + 88, wx + 22, hyy + 100], 0, 180, fill=(240, 248, 252), width=2)
+# spiked mine with explosion star beside the hull
+cxm, cym = hx + 238, hyy + 66
+for ang in range(0, 360, 45):
+    import math
+    ex = cxm + int(20 * math.cos(math.radians(ang)))
+    ey = cym + int(20 * math.sin(math.radians(ang)))
+    d.line([cxm, cym, ex, ey], fill=INK, width=3)
+d.ellipse([cxm - 11, cym - 11, cxm + 11, cym + 11], fill=INK)
+d.ellipse([cxm - 30, cym - 18, cxm - 10, cym + 2], fill=FLAME)
+d.ellipse([cxm - 24, cym - 12, cxm - 16, cym - 4], fill=EMBER)
+kicker(d, RX + 18, HY2 + 128, 'IRAN — STRAIT OF HORMUZ', NAVY)
+ty = text_block(d, RX + 18, HY2 + 150, 'Iran says tanker hit mine in Strait of Hormuz', font(SERIF_B, 20), INK, RW - 36)
+text_block(d, RX + 18, ty + 2, 'Fifth such claim in two days; unconfirmed', font(SANS, 14), (52, 50, 46), RW - 36)
 
-# Mauritania
-MY = 424
-panel(d, RX, MY, RW, 226, TEAL)
-mx, my = RX + 20, MY + 20
-d.rectangle([mx, my + 56, mx + 296, my + 92], fill=SEA)
-d.polygon([(mx + 90, my + 58), (mx + 210, my + 58), (mx + 186, my + 84), (mx + 112, my + 84)], fill=(90, 70, 50))
-d.line([mx + 150, my + 58, mx + 150, my + 18], fill=INK, width=3)
-d.polygon([(mx + 150, my + 18), (mx + 150, my + 52), (mx + 182, my + 52)], fill=(240, 236, 226))
-for wx in range(mx + 8, mx + 290, 26):
-    d.arc([wx, my + 62, wx + 22, my + 76], 0, 180, fill=(240, 248, 252), width=2)
-kicker(d, RX + 18, MY + 128, 'MAURITANIA', TEAL)
-text_block(d, RX + 18, MY + 152, 'Migrant boat capsizes off West Africa: 224 feared dead', font(SERIF_B, 22), INK, RW - 36)
+# Gaza
+GY = 424
+panel(d, RX, GY, RW, 226, OLIVE)
+gx, gy = RX + 20, GY + 18
+# flooded tents under rain
+d.rectangle([gx, gy + 66, gx + 296, gy + 104], fill=(120, 164, 196))
+for tx, tw, th in [(16, 72, 44), (104, 84, 52), (204, 72, 44)]:
+    d.polygon([(gx + tx, gy + 70), (gx + tx + tw // 2, gy + 70 - th), (gx + tx + tw, gy + 70)], fill=(232, 226, 210))
+    d.polygon([(gx + tx + tw // 2 - 10, gy + 70), (gx + tx + tw // 2, gy + 70 - th + 18), (gx + tx + tw // 2 + 10, gy + 70)], fill=(90, 86, 76))
+for rx in range(gx + 10, gx + 292, 22):
+    d.line([rx, gy + 2, rx - 6, gy + 16], fill=(90, 130, 170), width=2)
+for wx in range(gx + 8, gx + 290, 26):
+    d.arc([wx, gy + 78, wx + 22, gy + 90], 0, 180, fill=(240, 248, 252), width=2)
+kicker(d, RX + 18, GY + 126, 'GAZA', OLIVE)
+ty = text_block(d, RX + 18, GY + 148, '500 troops to deploy to Rafah within 60 days', font(SERIF_B, 20), INK, RW - 36)
+text_block(d, RX + 18, ty + 2, 'Rain floods tents; boy, 5, drowned — UN', font(SANS, 14), (52, 50, 46), RW - 36)
 
 # ---------- bottom row ----------
 BY = 666
-# Buffett
-panel(d, 36, BY, 306, 250, NAVY)
-bx, by = 36 + 18, BY + 18
-# portrait silhouette with glasses
-d.ellipse([bx + 96, by + 6, bx + 174, by + 84], fill=(226, 196, 168))
-d.pieslice([bx + 92, by, bx + 178, by + 60], 180, 360, fill=(200, 200, 200))
-d.ellipse([bx + 108, by + 36, bx + 130, by + 52], outline=INK, width=3)
-d.ellipse([bx + 140, by + 36, bx + 162, by + 52], outline=INK, width=3)
-d.line([bx + 130, by + 44, bx + 140, by + 44], fill=INK, width=3)
-d.polygon([(bx + 78, by + 110), (bx + 192, by + 110), (bx + 168, by + 80), (bx + 102, by + 80)], fill=NAVY)
-d.polygon([(bx + 128, by + 84), (bx + 142, by + 84), (bx + 135, by + 106)], fill=(255, 255, 255))
-kicker(d, 54, BY + 142, 'OBITUARY', NAVY)
-text_block(d, 54, BY + 166, 'Warren Buffett, the “Oracle of Omaha”, dies at 96', font(SERIF_B, 22), INK, 270)
+# Nepal
+panel(d, 36, BY, 306, 250, TEAL)
+nx0, ny0 = 36 + 18, BY + 18
+# Himalaya peaks over a flooded valley
+d.rectangle([nx0, ny0 + 78, nx0 + 270, ny0 + 110], fill=(120, 164, 196))
+d.polygon([(nx0 + 6, ny0 + 82), (nx0 + 66, ny0 + 8), (nx0 + 126, ny0 + 82)], fill=(104, 116, 132))
+d.polygon([(nx0 + 48, ny0 + 30), (nx0 + 66, ny0 + 8), (nx0 + 84, ny0 + 30), (nx0 + 74, ny0 + 24), (nx0 + 66, ny0 + 34), (nx0 + 58, ny0 + 24)], fill=(255, 255, 255))
+d.polygon([(nx0 + 96, ny0 + 82), (nx0 + 164, ny0 + 18), (nx0 + 232, ny0 + 82)], fill=(88, 100, 118))
+d.polygon([(nx0 + 148, ny0 + 38), (nx0 + 164, ny0 + 18), (nx0 + 180, ny0 + 38), (nx0 + 171, ny0 + 32), (nx0 + 164, ny0 + 42), (nx0 + 157, ny0 + 32)], fill=(255, 255, 255))
+d.polygon([(nx0 + 196, ny0 + 82), (nx0 + 238, ny0 + 36), (nx0 + 268, ny0 + 82)], fill=(104, 116, 132))
+for wx in range(nx0 + 8, nx0 + 262, 26):
+    d.arc([wx, ny0 + 88, wx + 22, ny0 + 100], 0, 180, fill=(240, 248, 252), width=2)
+kicker(d, 54, BY + 142, 'NEPAL', TEAL)
+ty = text_block(d, 54, BY + 166, 'Nepal declares 3,915 flood missing dead', font(SERIF_B, 21), INK, 270)
+text_block(d, 54, ty + 2, 'August glacier-flood toll passes 5,000', font(SANS, 14), (52, 50, 46), 270)
 
-# Syria
-panel(d, 358, BY, 306, 250, OLIVE)
-sx, sy = 358 + 18, BY + 18
-# handshake-ish: two flags + star
-for i in range(7):
-    d.rectangle([sx + 8, sy + 10 + i * 8, sx + 118, sy + 18 + i * 8], fill=(178, 34, 52) if i % 2 == 0 else (255, 255, 255))
-d.rectangle([sx + 8, sy + 10, sx + 54, sy + 38], fill=(27, 42, 116))
-for wy in range(sy + 14, sy + 36, 7):
-    for wx in range(sx + 12, sx + 52, 8):
-        d.ellipse([wx, wy, wx + 3, wy + 3], fill=(255, 255, 255))
-d.rectangle([sx + 152, sy + 10, sx + 262, sy + 66], fill=(0, 122, 61))
-d.rectangle([sx + 152, sy + 28, sx + 262, sy + 48], fill=(255, 255, 255))
-d.rectangle([sx + 152, sy + 48, sx + 262, sy + 66], fill=(0, 0, 0))
-d.polygon([(sx + 152, sy + 10), (sx + 186, sy + 38), (sx + 152, sy + 66)], fill=(196, 30, 46))
-d.line([sx + 118, sy + 88, sx + 152, sy + 88], fill=INK, width=4)
-d.ellipse([sx + 126, sy + 80, sx + 144, sy + 96], fill=INK)
-kicker(d, 376, BY + 142, 'SYRIA — UNITED STATES', OLIVE)
-text_block(d, 376, BY + 166, 'Trump clears Syria for US military aid in normalisation step', font(SERIF_B, 22), INK, 270)
+# Climate
+panel(d, 358, BY, 306, 250, RED)
+cx0, cy0 = 358 + 18, BY + 18
+# thermometer beside a hot globe disc
+d.ellipse([cx0 + 128, cy0 + 6, cx0 + 238, cy0 + 116], fill=(214, 120, 60))
+d.ellipse([cx0 + 128, cy0 + 6, cx0 + 238, cy0 + 116], outline=(160, 70, 30), width=3)
+d.arc([cx0 + 148, cy0 + 10, cx0 + 218, cy0 + 112], 90, 270, fill=(160, 70, 30), width=2)
+d.line([cx0 + 133, cy0 + 40, cx0 + 233, cy0 + 40], fill=(160, 70, 30), width=2)
+d.line([cx0 + 133, cy0 + 82, cx0 + 233, cy0 + 82], fill=(160, 70, 30), width=2)
+d.rectangle([cx0 + 52, cy0 + 6, cx0 + 66, cy0 + 92], outline=INK, width=3)
+d.rectangle([cx0 + 55, cy0 + 26, cx0 + 63, cy0 + 92], fill=RED)
+d.ellipse([cx0 + 42, cy0 + 86, cx0 + 76, cy0 + 120], fill=RED)
+d.ellipse([cx0 + 42, cy0 + 86, cx0 + 76, cy0 + 120], outline=INK, width=3)
+for tyv in (18, 38, 58, 78):
+    d.line([cx0 + 66, cy0 + tyv, cx0 + 78, cy0 + tyv], fill=INK, width=2)
+text_block(d, cx0 + 128, cy0 + 44, '+2.05°C', font(SANS_B, 24), (255, 255, 255), 110, align='center')
+kicker(d, 376, BY + 142, 'CLIMATE — WMO', RED)
+ty = text_block(d, 376, BY + 166, 'November first month above 2°C warming', font(SERIF_B, 21), INK, 270)
+text_block(d, 376, ty + 2, 'Record heat as super El Niño peaks', font(SANS, 14), (52, 50, 46), 270)
 
 # Nvidia
 panel(d, 680, BY, 308, 250, PLUM)
@@ -202,12 +225,13 @@ for i in range(5):
     py = ny + 36 + i * 16
     d.line([nx + 84, py, nx + 70, py], fill=(40, 40, 44), width=4)
     d.line([nx + 188, py, nx + 202, py], fill=(40, 40, 44), width=4)
-kicker(d, 698, BY + 142, 'TECHNOLOGY — WASHINGTON', PLUM)
-text_block(d, 698, BY + 166, 'Nvidia’s Huang grilled on Capitol Hill over AI chips in China', font(SERIF_B, 22), INK, 272)
+kicker(d, 698, BY + 140, 'TECHNOLOGY — WASHINGTON', PLUM)
+ty = text_block(d, 698, BY + 162, 'Senators grill Nvidia chief over China chips', font(SERIF_B, 20), INK, 272)
+text_block(d, 698, ty + 2, 'Admits computers smuggled in with its chips', font(SANS, 14), (52, 50, 46), 272)
 
 # ---------- footer ----------
 d.rectangle([36, 932, W - 36, 936], fill=RULE)
-text_block(d, 36, 946, 'Also today: Israel demolishes six settler outposts in the West Bank  ·  Houthi drones intercepted near Riyadh  ·  Germany plans a €6.7bn space-defence package  ·  Heavy rain floods 20,000 Gaza shelters', font(SANS, 17), (52, 50, 46), W - 72, align='center')
+text_block(d, 36, 946, 'Also today: Suspected Boko Haram ambush kills nine travellers in Borno  ·  Eisenkot back on track to unseat Netanyahu  ·  Denmark signs French nuclear-deterrence declaration  ·  Houthi missile debris injures four in Riyadh', font(SANS, 17), (52, 50, 46), W - 72, align='center')
 text_block(d, 36, 992, 'THE WORLD IN ONE DAY · THURSDAY, 3 DECEMBER 2026', font(SANS_B, 15), MUTED, W - 72, align='center')
 
 img.save('/home/hatch/workspace/makefun-bounty/world-in-one-day-20261203/entry.png', optimize=True)

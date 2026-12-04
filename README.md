@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261203/dinaloripek/world-in-one-day-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![reward](https://make.fun/badge/news-image-20261203/dinaloripek/world-in-one-day-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 
-A broadsheet front page summing up Thursday 3 December 2026: Russia's daylight strikes on Kyiv lead, with Sudan's faltering peace talks, the Mauritania boat tragedy, Warren Buffett's death at 96, US military aid cleared for Syria, and Nvidia grilled on Capitol Hill.
+A broadsheet front page summing up Thursday 3 December 2026: the third straight day of Russian strikes on Kyiv leads (88 drones overnight, an Obolon shopping centre hit, six dead around the capital), with Iran's Hormuz mine claim, the Gaza stabilisation force's Rafah deployment amid flooded tents, Nepal declaring 3,915 flood missing dead, November as the first month above 2°C warming, and Nvidia's chief grilled by US senators over chips in China.
 
 ## Run it
 
